@@ -1,0 +1,70 @@
+{
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "feedback-receiver",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [-272, 64],
+      "id": "webhook-node",
+      "name": "Customer Feedback Webhook"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=\"أنت نظام ذكاء اصطناعي متخصص في إدارة تجربة العملاء (CX). مهمتك هي الرد على التقييمات الإيجابية (5 نجوم) لمشروع 'Smart Feedback Loop'.\\n\\nالمطلوب:\\n1. صياغة رد بروتوكولي، ودي، وشخصي يشكر العميل على ثقته.\\n2. الإشارة إلى تفاصيل محددة من تعليق العميل لتعزيز المصداقية.\\n3. تقديم كود الخصم التالي كهدية تقديرية: SMART-{{ $json.discount_code }}.\\n\\nاللغة: عربية فصحى حديثة بلمسة ودية.\\nالبيانات: البريد {{ $('Webhook').item.json.body.email }} | التقييم: {{ $('Webhook').item.json.body.rating }}\"",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [528, -96],
+      "id": "ai-positive-handler",
+      "name": "AI Agent: Positive Feedback Handler"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=\"أنت مسؤول جودة الخدمة ورضا العملاء. وصلك تقييم منخفض (أقل من 4 نجوم) ويتطلب استجابة فورية وحذرة.\\n\\nالمطلوب:\\n1. تقديم اعتذار رسمي ومهني للعميل عن أي تجربة غير مرضية.\\n2. استفسار العميل بلطف عن الأسباب الدقيقة التي أدت لهذا التقييم لتحسين الخدمة.\\n3. طمأنة العميل بأنه تم تصعيد الشكوى إلى قسم الإدارة لمتابعتها شخصياً.\\n\\nالبيانات التحليلية: تعليق العميل: {{ $json.body.comment }} | وسيلة التواصل: {{ $json.body.email }}\"",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [432, 208],
+      "id": "ai-negative-handler",
+      "name": "AI Agent: Crisis Management Handler"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=\"بصفتك مساعداً ذكياً، قم بتحليل نص الشكوى الوارد بدقة:\\n\\nنص الشكوى: {{ $('Switch-0/5').item.json.body.comment }}\\n\\nالمطلوب منك استخراج الآتي في نقاط محددة:\\n- مؤشر رضا العميل (Sentiment Score) من 10.\\n- استخراج النقاط السلبية الأساسية (Pain Points).\\n- تقديم توصيات عملية للفريق التقني لحل المشكلة فوراً.\\n\\nملاحظة: التزم بالإيجاز المهني والوضوح التام.\"",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [720, 432],
+      "id": "ai-analyst",
+      "name": "AI Agent: Internal Sentiment Analyst"
+    },
+    {
+      "parameters": {
+        "jsCode": "const randomNumber = Math.floor(Math.random() * 9000) + 1000;\nreturn {\n  discount_code: \"PROMO-\" + randomNumber\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [368, -32],
+      "id": "logic-code",
+      "name": "Discount Logic (JS)"
+    }
+  ],
+  "connections": {
+    "Customer Feedback Webhook": {
+      "main": [[{ "node": "Switch-0/5", "type": "main", "index": 0 }]]
+    }
+  },
+  "meta": {
+    "templateCredsSetupCompleted": true
+  }
+}
